@@ -245,3 +245,19 @@ class Commands:
                 return heli
 
         return helicopters[0]
+    
+    def update_planning_parameters(
+        self, max_towers_k: int, d0_time_reference: float
+    ) -> CommandResult:
+        try:
+            self.controller.reconfigure_planning_parameters(
+                max_towers_k, d0_time_reference
+            )
+            return CommandResult(
+                ok=True,
+                explanation=(
+                    f"Parámetros actualizados: K={max_towers_k}, D0={d0_time_reference}s."
+                ),
+            )
+        except Exception as exc:
+            return CommandResult(ok=False, reason=str(exc))

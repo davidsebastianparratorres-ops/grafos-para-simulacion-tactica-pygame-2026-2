@@ -59,11 +59,14 @@ class ScenarioLoader:
 
     @staticmethod
     def _parse_parameters(raw: Dict[str, Any]) -> Parameters:
+        max_towers_k = int(raw.get("max_towers_k", 1))
+        d0_time_reference = float(raw.get("d0_time_reference", 1.0))
 
         if (
             raw["inicial_budget"] < 0
-            or raw["max_towers_k"] <= 0
-            or raw["d0_time_reference"] <= 0
+            or max_towers_k <= 0
+            or not math.isfinite(d0_time_reference)
+            or d0_time_reference <= 0
             or raw["alpha_danger"] < 0
             or raw["beta_height"] < 0
         ):
@@ -87,8 +90,8 @@ class ScenarioLoader:
 
         return Parameters(
             initial_budget=float(raw["inicial_budget"]),
-            max_towers_k=int(raw["max_towers_k"]),
-            d0_time_reference=float(raw["d0_time_reference"]),
+            max_towers_k=max_towers_k,
+            d0_time_reference=d0_time_reference,
             beta_height=float(raw["beta_height"]),
             alpha_danger=float(raw["alpha_danger"]),
             bridge_rebuild_time=rebuild_time,

@@ -61,10 +61,19 @@ class PlanningScreen(Screen):
         top_rect = pygame.Rect(0, 0, win_w, top_h)
         map_rect = pygame.Rect(0, top_h, win_w - side_w, win_h - top_h - log_h)
         log_rect = pygame.Rect(0, win_h - log_h, win_w - side_w, log_h)
-        side_rect = pygame.Rect(win_w - side_w, top_h, side_w, win_h - top_h - self.ACTION_BAR_HEIGHT)
-        action_rect = pygame.Rect(win_w - side_w, win_h - self.ACTION_BAR_HEIGHT, side_w, self.ACTION_BAR_HEIGHT)
+        side_rect = pygame.Rect(
+            win_w - side_w, top_h, side_w, win_h - top_h - self.ACTION_BAR_HEIGHT
+        )
+        action_rect = pygame.Rect(
+            win_w - side_w,
+            win_h - self.ACTION_BAR_HEIGHT,
+            side_w,
+            self.ACTION_BAR_HEIGHT,
+        )
 
-        self.top_bar = TopBar(top_rect, self.fonts, self.app.ui_state, show_playback_controls=False)
+        self.top_bar = TopBar(
+            top_rect, self.fonts, self.app.ui_state, show_playback_controls=False
+        )
         self.map_view = MapView(map_rect, self.fonts, self.app.ui_state)
         self.event_log = EventLog(log_rect, self.fonts)
         self.side_panel = SidePanel(side_rect, self.fonts, self.app.ui_state)
@@ -80,7 +89,15 @@ class PlanningScreen(Screen):
         # Register Integrante 1 tabs
         content_r = self.side_panel.content_rect
         self.side_panel.add_tab(
-            ParamsPanel(content_r, self.fonts, self.app.ui_state, on_fit_map=self.map_view.fit_to_world)
+            ParamsPanel(
+                content_r,
+                self.fonts,
+                self.app.ui_state,
+                self.app.commands,
+                on_fit_map=self.map_view.fit_to_world,
+                on_params_updated=self.app.refresh_state,
+                editable=True,
+            )
         )
         self.side_panel.add_tab(InfoPanel(content_r, self.fonts, self.app.ui_state))
         self.side_panel.add_tab(
@@ -90,7 +107,9 @@ class PlanningScreen(Screen):
         # Bottom action buttons under side panel
         btn_w = (side_w - theme.PADDING * 3) // 2
         self.back_button = Button(
-            rect=pygame.Rect(action_rect.x + theme.PADDING, action_rect.y + 6, btn_w, 32),
+            rect=pygame.Rect(
+                action_rect.x + theme.PADDING, action_rect.y + 6, btn_w, 32
+            ),
             text="Cambiar JSON",
             font=self.fonts.small,
             on_click=self._on_back_to_load,
@@ -98,7 +117,12 @@ class PlanningScreen(Screen):
             hover_color=theme.SURFACE_HOVER,
         )
         self.start_button = Button(
-            rect=pygame.Rect(self.back_button.rect.right + theme.PADDING, action_rect.y + 6, btn_w, 32),
+            rect=pygame.Rect(
+                self.back_button.rect.right + theme.PADDING,
+                action_rect.y + 6,
+                btn_w,
+                32,
+            ),
             text="Iniciar Combate",
             font=self.fonts.small,
             on_click=self._on_start_combat,
