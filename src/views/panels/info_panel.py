@@ -13,6 +13,7 @@ from src.views.view_state import ViewState
 class InfoPanel(Panel):
     key = "info"
     title = "Info"
+    SELECTION_BOX_HEIGHT = 185
 
     def __init__(self, rect: pygame.Rect, fonts: theme.Fonts, app: AppView) -> None:
         super().__init__(rect)
@@ -21,6 +22,8 @@ class InfoPanel(Panel):
         self.view_state = ViewState.empty()
         self._status = ""
         self._status_ok = True
+        self._selection_lines: list[tuple[str, tuple[int, int, int]]] = []
+        self._selection_box_height = self.SELECTION_BOX_HEIGHT
 
         self.mst_table = Table(
             rect=pygame.Rect(0, 0, 100, 150),
@@ -140,12 +143,38 @@ class InfoPanel(Panel):
     def _sync_layout(self) -> None:
         pad = theme.PADDING
         w = max(40, self.rect.width - pad * 2)
-        box_h = 185
-        btn_h = 30 if self._show_build_button else 0
-        table_top = self.rect.y + 34 + box_h + (btn_h + 10 if btn_h else 8)
+        self._selection_lines = self._build_selection_lines()
+        self._selection_box_height = max(
+            self.SELECTION_BOX_HEIGHT,
+            len(self._selection_lines) * 20 + 20,
+        )
+        box_bottom = self.rect.y + 34 + self._selection_box_height
+        self.build_button.rect = pygame.Rect(
+            self.rect.x + pad,
+            box_bottom + 6,
+            w,
+            30,
+        )
+
+        selection_bottom = (
+            self.build_button.rect.bottom if self._show_build_button else box_bottom
+        )
+        if self._status:
+            status_y = (
+                self.build_button.rect.bottom + 2
+                if self._show_build_button
+                else box_bottom + 4
+            )
+            selection_bottom = status_y + self.fonts.small.get_linesize()
+
+        table_top = (
+            selection_bottom
+            + pad
+            + self.fonts.subtitle.get_linesize()
+            + 8
+        )
         table_h = max(70, self.rect.bottom - table_top - pad)
         self.mst_table.rect = pygame.Rect(self.rect.x + pad, table_top, w, table_h)
-        self.build_button.rect = pygame.Rect(self.rect.x + pad, self.rect.y + 34 + box_h + 6, w, 30)
 
     def handle_event(self, event: pygame.event.Event) -> bool:
         self._sync_layout()
@@ -165,13 +194,13 @@ class InfoPanel(Panel):
             self.rect.x + theme.PADDING,
             self.rect.y + 34,
             self.rect.width - theme.PADDING * 2,
-            185,
+            self._selection_box_height,
         )
         pygame.draw.rect(surface, theme.SURFACE_BG, box, border_radius=theme.BORDER_RADIUS)
         pygame.draw.rect(surface, theme.BORDER_COLOR, box, width=1, border_radius=theme.BORDER_RADIUS)
 
         y = box.y + 10
-        for text, color in self._build_selection_lines():
+        for text, color in self._selection_lines:
             surf = self.fonts.small.render(text, True, color)
             surface.blit(surf, (box.x + 10, y))
             y += 20
@@ -191,7 +220,10 @@ class InfoPanel(Panel):
             True,
             theme.MST_EDGE_COLOR,
         )
-        surface.blit(mst_hdr, (self.rect.x + theme.PADDING, self.mst_table.rect.y - 22))
+        mst_hdr_y = (
+            self.mst_table.rect.y - self.fonts.subtitle.get_linesize() - 8
+        )
+        surface.blit(mst_hdr, (self.rect.x + theme.PADDING, mst_hdr_y))
         self.mst_table.draw(surface)
 
         surface.set_clip(prev_clip)

@@ -1,5 +1,7 @@
 ﻿from __future__ import annotations
-
+from src.views.layers.decor_layer import (
+    CompassLayer, CornerBracketsLayer, ScaleBarLayer, TowerHaloLayer,
+)
 import pygame
 
 from src.views import theme
@@ -62,6 +64,11 @@ class SimulationScreen(Screen):
         self.entities_layer.z_order = 50
         self.map_view.register_layer(self.entities_layer)
         self.map_view.register_layer(RoutePreviewLayer())
+        self.map_view.register_layer(TowerHaloLayer())
+        self.map_view.register_layer(ScaleBarLayer(self.fonts))
+        self.map_view.register_layer(CompassLayer(self.fonts))
+        self.map_view.register_layer(CornerBracketsLayer())
+        
 
         # Tabs (Integrante 2 first, then supporting tabs)
         content_r = self.side_panel.content_rect

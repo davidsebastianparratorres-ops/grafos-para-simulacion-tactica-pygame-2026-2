@@ -70,7 +70,7 @@ class EventLog(BaseComponent):
             color = self._color_for_type(ev_type)
 
             line_text = f"[t={t:>3}s] {msg}"
-            line_surf = self.fonts.small.render(line_text, True, color)
+            line_surf = self.fonts.mono.render(line_text, True, color)
             surface.blit(line_surf, (self.rect.x + theme.PADDING, y))
             y += self.LINE_HEIGHT
 
