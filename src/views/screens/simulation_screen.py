@@ -43,7 +43,11 @@ class SimulationScreen(Screen):
         side_rect = pygame.Rect(win_w - side_w, top_h, side_w, win_h - top_h)
 
         self.top_bar = TopBar(
-            top_rect, self.fonts, self.app.ui_state, show_playback_controls=True
+            top_rect,
+            self.fonts,
+            self.app.ui_state,
+            show_playback_controls=True,
+            on_end_simulation=self._on_end_simulation,
         )
         self.map_view = MapView(map_rect, self.fonts, self.app.ui_state)
         self.event_log = EventLog(log_rect, self.fonts)
@@ -79,6 +83,10 @@ class SimulationScreen(Screen):
                             editable=False,
                         )
         )
+
+    def _on_end_simulation(self) -> None:
+        self.app.ui_state.reset_for_new_scenario()
+        self.app.transition_to("LOAD")
 
     def on_enter(self, view_state: ViewState) -> None:
         # keep current camera fit from planning; ensure we have state
