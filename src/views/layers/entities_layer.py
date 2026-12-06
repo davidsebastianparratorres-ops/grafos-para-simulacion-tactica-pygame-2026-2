@@ -55,7 +55,7 @@ def _position_along_path(
         return points[-1]
     x1, y1 = points[seg_idx]
     x2, y2 = points[seg_idx + 1]
-    return (_lerp(x1, y1, local_t), _lerp(x2, y2, local_t))
+    return (_lerp(x1, x2, local_t), _lerp(y1, y2, local_t))
 
 
 class EntitiesLayer(MapLayer):
@@ -158,11 +158,15 @@ class EntitiesLayer(MapLayer):
 
         # 2. Soldiers in transit (G_E) - small dots moving along path
         for mv in view_state.moving_soldiers:
-            path = list(mv.get("path") or [])
-            if len(path) < 2:
+            route = list(mv.get("route") or [])
+            if len(route) < 2:
                 continue
-            t = _edge_progress(mv, int(view_state.current_time))
-            pos = _position_along_path(path, t, view_state.get_vertex_e)
+            total = float(mv.get("total_edge_time") or 0.0)
+            if mv.get("waiting") or total <= 0:
+                t = 0.0
+            else:
+                t = max(0.0, min(1.0, 1.0 - float(mv["remaining_time"]) / total))
+            pos = _position_along_path(route[:2], t, view_state.get_vertex_e)
             if pos is None:
                 continue
             sx, sy = camera.world_to_screen(pos[0], pos[1])
