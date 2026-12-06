@@ -98,6 +98,37 @@ class ScenarioController:
         self.connect_default_convoy_handlers()
         self.log_event("scenario_initialized", "Escenario inicializado correctamente.")
 
+    def reconfigure_planning_parameters(
+        self, max_towers_k: int, d0_time_reference: float
+    ) -> None:
+        """Update K and D0 during planning and recompute selected towers P*."""
+        if self.scenario is None or self.graph_e_controller is None:
+            raise ValueError("No se ha inicializado un escenario.")
+        if self.clock.current_time > 0 or self.simulation_result is not None:
+            raise ValueError("K y D0 solo pueden modificarse en la fase de planeación.")
+        if max_towers_k <= 0:
+            raise ValueError("El máximo de torres (K) debe ser un entero positivo.")
+        if not isfinite(d0_time_reference) or d0_time_reference <= 0:
+            raise ValueError("El tiempo de referencia (D0) debe ser mayor que 0.")
+
+        params = self.scenario.parameters
+        params.max_towers_k = int(max_towers_k)
+        params.d0_time_reference = float(d0_time_reference)
+
+        # Reset previous tower construction before recomputing P*
+        for vertex in self.scenario.graph_e.vertex:
+            if isinstance(vertex, Tower):
+                vertex.is_built = False
+
+        towers_selected = self.graph_e_controller.select_towers(
+            params.max_towers_k, params.d0_time_reference, self.mst_edges
+        )
+        self.graph_e_controller.build_towers(towers_selected)
+        self.log_event(
+            "parameters_updated",
+            f"Parámetros de planeación actualizados: K={params.max_towers_k}, D0={params.d0_time_reference:.2f}s.",
+        )
+        
     def _start_pending_repairs(self) -> None:
         """Start pending repairs when enough workers are available."""
 
