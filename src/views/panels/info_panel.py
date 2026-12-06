@@ -1,11 +1,12 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import pygame
 
 from src.views import theme
+from src.views.app_view import AppView
 from src.views.components.side_panel import Panel
+from src.views.components.widgets.button import Button
 from src.views.components.widgets.table import Table
-from src.views.ui_state import UIState
 from src.views.view_state import ViewState
 
 
@@ -13,16 +14,13 @@ class InfoPanel(Panel):
     key = "info"
     title = "Info"
 
-    def __init__(
-        self,
-        rect: pygame.Rect,
-        fonts: theme.Fonts,
-        ui_state: UIState,
-    ) -> None:
+    def __init__(self, rect: pygame.Rect, fonts: theme.Fonts, app: AppView) -> None:
         super().__init__(rect)
         self.fonts = fonts
-        self.ui_state = ui_state
+        self.app = app
         self.view_state = ViewState.empty()
+        self._status = ""
+        self._status_ok = True
 
         self.mst_table = Table(
             rect=pygame.Rect(0, 0, 100, 150),
@@ -31,22 +29,42 @@ class InfoPanel(Panel):
             headers=["Origen", "Destino", "Costo"],
             col_ratios=[0.33, 0.33, 0.34],
         )
+        self.build_button = Button(
+            rect=pygame.Rect(0, 0, 100, 30),
+            text="Construir torre",
+            font=fonts.small,
+            on_click=self._build_selected_tower,
+            bg_color=theme.SUCCESS_COLOR,
+        )
+        self._show_build_button = False
 
     def on_state_changed(self, view_state: ViewState) -> None:
         self.view_state = view_state
         rows = [[u, v, f"{cost:.1f}"] for u, v, cost in view_state.mst_edges]
         self.mst_table.set_rows(rows)
 
+    def _build_selected_tower(self) -> None:
+        tower_id = self.app.ui_state.selected_vertex_id
+        if not tower_id:
+            self._status_ok = False
+            self._status = "Selecciona una torre candidata en el mapa."
+            return
+        result = self.app.commands.build_tower(tower_id)
+        self._status_ok = result.ok
+        self._status = result.explanation if result.ok else result.reason
+        self.app.refresh_state()
+
     def _build_selection_lines(self) -> list[tuple[str, tuple[int, int, int]]]:
         vs = self.view_state
-        v_id = self.ui_state.selected_vertex_id
-        e_id = self.ui_state.selected_edge_id
+        v_id = self.app.ui_state.selected_vertex_id
+        e_id = self.app.ui_state.selected_edge_id
+        self._show_build_button = False
 
         if v_id:
             ve = vs.get_vertex_e(v_id)
             if ve:
                 lines = [
-                    (f"Vértice G_E: {v_id} ({ve.get('type')})", theme.ACCENT_COLOR),
+                    (f"Vertice G_E: {v_id} ({ve.get('type')})", theme.ACCENT_COLOR),
                     (f"Coordenadas: ({ve['x']:.1f}, {ve['y']:.1f})", theme.TEXT_COLOR),
                 ]
                 tower = vs.get_tower(v_id)
@@ -62,18 +80,24 @@ class InfoPanel(Panel):
                             theme.TEXT_COLOR,
                         )
                     )
+                    built = sum(1 for t in vs.towers if t.get("is_built"))
+                    kmax = vs.parameters.get("max_towers_k", 0)
+                    lines.append((f"Torres construidas: {built}/{kmax}", theme.MUTED_TEXT))
+                    if not tower.get("is_built"):
+                        self._show_build_button = True
+                        lines.append(("Accion: puedes construir esta torre.", theme.WARNING_COLOR))
                 soldiers = ve.get("soldiers", [])
                 lines.append((f"Soldados presentes: {len(soldiers)}", theme.SOLDIER_COLOR))
                 for s in soldiers[:5]:
                     s_type = getattr(s["type"], "value", s["type"])
-                    lines.append((f"  • {s['id']} ({s_type})", theme.MUTED_TEXT))
+                    lines.append((f"  - {s['id']} ({s_type})", theme.MUTED_TEXT))
                 return lines
 
             vm = vs.get_vertex_m(v_id)
             if vm:
-                role = "Entrada Convoy" if vm.get("is_entry") else ("Salida Objetivo" if vm.get("is_exit") else "Nodo Tránsito")
+                role = "Entrada Convoy" if vm.get("is_entry") else ("Salida Objetivo" if vm.get("is_exit") else "Nodo Transito")
                 return [
-                    (f"Vértice G_M: {v_id}", theme.GM_ENTRY_COLOR),
+                    (f"Vertice G_M: {v_id}", theme.GM_ENTRY_COLOR),
                     (f"Rol: {role}", theme.TEXT_COLOR),
                     (f"Coordenadas: ({vm['x']:.1f}, {vm['y']:.1f})", theme.TEXT_COLOR),
                 ]
@@ -83,7 +107,7 @@ class InfoPanel(Panel):
                 if r["id"] == e_id:
                     return [
                         (f"Camino G_E: {e_id}", theme.GE_ROAD_COLOR),
-                        (f"Tramo: {r['origin']} ↔ {r['target']}", theme.TEXT_COLOR),
+                        (f"Tramo: {r['origin']} -> {r['target']}", theme.TEXT_COLOR),
                         (f"Tiempo a pie: {r['walk_time']} s", theme.TEXT_COLOR),
                         (f"Tiempo moto: {r['moto_time'] or 'No permitido'}", theme.TEXT_COLOR),
                     ]
@@ -93,7 +117,7 @@ class InfoPanel(Panel):
                     col = theme.SUCCESS_COLOR if b.get("available", True) else theme.ERROR_COLOR
                     return [
                         (f"Puente G_E: {e_id} [{status}]", col),
-                        (f"Tramo: {b['origin']} ↔ {b['target']}", theme.TEXT_COLOR),
+                        (f"Tramo: {b['origin']} -> {b['target']}", theme.TEXT_COLOR),
                         (f"Resistencia: {b['resistance']}/{b['max_resistance']}", theme.TEXT_COLOR),
                         (f"Tiempo a pie: {b['walk_time']} s | Moto: {b['moto_time']} s", theme.TEXT_COLOR),
                     ]
@@ -102,10 +126,10 @@ class InfoPanel(Panel):
                     w_e = vs.edge_weights_m.get(e_id, em["travel_time"])
                     return [
                         (f"Corredor G_M: {e_id}", theme.GM_EDGE_COLOR),
-                        (f"Tramo: {em['origin']} ↔ {em['target']}", theme.TEXT_COLOR),
+                        (f"Tramo: {em['origin']} -> {em['target']}", theme.TEXT_COLOR),
                         (f"Longitud: {em['length']} | Velocidad: {em['speed']}", theme.TEXT_COLOR),
                         (f"Tiempo base t(e): {em['travel_time']:.2f} s", theme.TEXT_COLOR),
-                        (f"Peso dinámico w(e): {w_e:.2f}", theme.WARNING_COLOR),
+                        (f"Peso dinamico w(e): {w_e:.2f}", theme.WARNING_COLOR),
                     ]
 
         return [
@@ -116,12 +140,17 @@ class InfoPanel(Panel):
     def _sync_layout(self) -> None:
         pad = theme.PADDING
         w = max(40, self.rect.width - pad * 2)
-        table_top = self.rect.y + 235
-        table_h = max(80, self.rect.bottom - table_top - pad)
+        box_h = 185
+        btn_h = 30 if self._show_build_button else 0
+        table_top = self.rect.y + 34 + box_h + (btn_h + 10 if btn_h else 8)
+        table_h = max(70, self.rect.bottom - table_top - pad)
         self.mst_table.rect = pygame.Rect(self.rect.x + pad, table_top, w, table_h)
+        self.build_button.rect = pygame.Rect(self.rect.x + pad, self.rect.y + 34 + box_h + 6, w, 30)
 
     def handle_event(self, event: pygame.event.Event) -> bool:
         self._sync_layout()
+        if self._show_build_button and self.build_button.handle_event(event):
+            return True
         return self.mst_table.handle_event(event)
 
     def draw(self, surface: pygame.Surface) -> None:
@@ -136,7 +165,7 @@ class InfoPanel(Panel):
             self.rect.x + theme.PADDING,
             self.rect.y + 34,
             self.rect.width - theme.PADDING * 2,
-            165,
+            185,
         )
         pygame.draw.rect(surface, theme.SURFACE_BG, box, border_radius=theme.BORDER_RADIUS)
         pygame.draw.rect(surface, theme.BORDER_COLOR, box, width=1, border_radius=theme.BORDER_RADIUS)
@@ -147,12 +176,22 @@ class InfoPanel(Panel):
             surface.blit(surf, (box.x + 10, y))
             y += 20
 
+        if self._show_build_button:
+            self.build_button.draw(surface)
+
+        if self._status:
+            color = theme.SUCCESS_COLOR if self._status_ok else theme.ERROR_COLOR
+            msg = self._status if len(self._status) <= 52 else self._status[:49] + "..."
+            status_surf = self.fonts.small.render(msg, True, color)
+            status_y = self.build_button.rect.bottom + 2 if self._show_build_button else box.bottom + 4
+            surface.blit(status_surf, (self.rect.x + theme.PADDING, status_y))
+
         mst_hdr = self.fonts.subtitle.render(
-            f"Árbol de Expansión Mínima T_E ({len(self.view_state.mst_edges)})",
+            f"Arbol de Expansion Minima T_E ({len(self.view_state.mst_edges)})",
             True,
             theme.MST_EDGE_COLOR,
         )
-        surface.blit(mst_hdr, (self.rect.x + theme.PADDING, box.bottom + 12))
+        surface.blit(mst_hdr, (self.rect.x + theme.PADDING, self.mst_table.rect.y - 22))
         self.mst_table.draw(surface)
 
         surface.set_clip(prev_clip)

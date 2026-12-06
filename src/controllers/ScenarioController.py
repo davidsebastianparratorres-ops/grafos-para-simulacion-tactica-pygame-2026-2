@@ -816,6 +816,32 @@ class ScenarioController:
         if self.simulation_result is not None:
             raise ValueError("La simulación ya ha finalizado.")
 
+    def build_tower(self, tower_id: str) -> Tower:
+        """Build a tower candidate respecting scenario rules."""
+        self._ensure_simulation_active()
+        if self.scenario is None or self.graph_e_controller is None:
+            raise ValueError("No se ha inicializado un escenario.")
+
+        vertex = self.scenario.graph_e.get_vertex_by_id(tower_id)
+        if not isinstance(vertex, Tower):
+            raise ValueError(f"El vertice '{tower_id}' no es una torre.")
+
+        if vertex.is_built:
+            raise ValueError(f"La torre '{tower_id}' ya esta construida.")
+
+        built_count = sum(
+            1 for v in self.scenario.graph_e.vertex if isinstance(v, Tower) and v.is_built
+        )
+        max_k = self.scenario.parameters.max_towers_k
+        if built_count >= max_k:
+            raise ValueError(
+                f"No se puede construir '{tower_id}': limite de torres K={max_k} alcanzado."
+            )
+
+        vertex.build_tower()
+        self.log_event("tower_built", f"Torre {tower_id} construida.")
+        return vertex
+
     def request_ground_move(
         self, soldiers: list[Soldier], origin: str, target: str, mode: TransportMode
     ) -> None:

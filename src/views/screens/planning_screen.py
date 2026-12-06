@@ -82,7 +82,7 @@ class PlanningScreen(Screen):
         self.side_panel.add_tab(
             ParamsPanel(content_r, self.fonts, self.app.ui_state, on_fit_map=self.map_view.fit_to_world)
         )
-        self.side_panel.add_tab(InfoPanel(content_r, self.fonts, self.app.ui_state))
+        self.side_panel.add_tab(InfoPanel(content_r, self.fonts, self.app))
         self.side_panel.add_tab(
             RoutesPanel(content_r, self.fonts, self.app.ui_state, self.app.commands)
         )

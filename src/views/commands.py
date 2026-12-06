@@ -49,6 +49,13 @@ class Commands:
         self.controller.log_event("combat_started", "Inició la fase de combate.")
         return CommandResult(ok=True, explanation="Fase de combate iniciada.")
 
+    def build_tower(self, tower_id: str) -> CommandResult:
+        try:
+            self.controller.build_tower(tower_id)
+            return CommandResult(ok=True, explanation=f"Torre {tower_id} construida.")
+        except Exception as exc:
+            return CommandResult(ok=False, reason=str(exc))
+
     def step_simulation(self) -> CommandResult:
         try:
             self.controller.step_second()
