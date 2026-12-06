@@ -398,16 +398,12 @@ class GraphEController:
             # Llego al destino final.
             if len(trip.route) == 1:
                 if isinstance(current_vertex, Tower):
-                    current_vertex.confirm_arrival([trip])
+                    current_vertex.confirm_arrival(trip.soldiers)
                 else:
                     current_vertex.soldiers.extend(trip.soldiers)
 
-                trip.in_transit = False
-                trip.route = []
-                trip.transport_mode = None
-                trip.motorcycle_id = None
-                trip.current_edge = None
-                trip.remaining_edge_time = 0.0
+                for soldier in trip.soldiers:
+                    soldier.in_transit = False
                 self.active_trips.remove(trip)
                 continue
 
