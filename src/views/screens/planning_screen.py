@@ -1,5 +1,8 @@
-from __future__ import annotations
 
+from __future__ import annotations
+from src.views.layers.decor_layer import (
+    CompassLayer, CornerBracketsLayer, ScaleBarLayer, TowerHaloLayer,
+)
 import pygame
 
 from src.views import theme
@@ -40,9 +43,9 @@ class RoutePreviewLayer(MapLayer):
             if v:
                 points.append(camera.world_to_screen(v["x"], v["y"]))
         if len(points) >= 2:
-            pygame.draw.lines(surface, theme.WARNING_COLOR, False, points, width=4)
+            pygame.draw.lines(surface, theme.ROUTE_PREVIEW_COLOR, False, points, width=4)
             for pt in points:
-                pygame.draw.circle(surface, theme.WARNING_COLOR, pt, 6)
+                pygame.draw.circle(surface, theme.ROUTE_PREVIEW_COLOR, pt, 6)
 
 
 class PlanningScreen(Screen):
@@ -85,6 +88,11 @@ class PlanningScreen(Screen):
         self.map_view.register_layer(PlanningLayer())
         self.map_view.register_layer(EffectiveRangeLayer())
         self.map_view.register_layer(RoutePreviewLayer())
+        self.map_view.register_layer(TowerHaloLayer())
+        self.map_view.register_layer(ScaleBarLayer(self.fonts))
+        self.map_view.register_layer(CompassLayer(self.fonts))
+        self.map_view.register_layer(CornerBracketsLayer())
+        
 
         # Register Integrante 1 tabs
         content_r = self.side_panel.content_rect

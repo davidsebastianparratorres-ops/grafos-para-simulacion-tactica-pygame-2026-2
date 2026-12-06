@@ -298,7 +298,7 @@ class PlanningLayer(MapLayer):
                     continue
                 p1 = camera.world_to_screen(orig["x"], orig["y"])
                 p2 = camera.world_to_screen(targ["x"], targ["y"])
-                pygame.draw.line(surface, theme.MST_EDGE_COLOR, p1, p2, 4)
+                pygame.draw.line(surface, theme.MST_EDGE_COLOR, p1, p2, 3)
 
 
 class EffectiveRangeLayer(MapLayer):

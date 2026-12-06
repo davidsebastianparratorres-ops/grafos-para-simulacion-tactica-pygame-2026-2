@@ -218,7 +218,7 @@ class MapView(BaseComponent):
         step = max(24, int(10 * self.camera.scale))
         start_x = self.rect.x + int(self.camera.offset_x % step)
         start_y = self.rect.y + int(self.camera.offset_y % step)
-        grid_color = (26, 31, 39)
+        grid_color = theme.GRID_COLOR
 
         for x in range(start_x, self.rect.right, step):
             pygame.draw.line(surface, grid_color, (x, self.rect.y), (x, self.rect.bottom), 1)
