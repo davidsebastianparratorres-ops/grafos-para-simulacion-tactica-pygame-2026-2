@@ -110,7 +110,9 @@ class AppView:
             self._accumulator += real_dt * self.ui_state.speed_factor
             while self._accumulator >= self.LOGICAL_STEP:
                 self._accumulator -= self.LOGICAL_STEP
-                self.commands.step_simulation()
+                res = self.commands.step_simulation()
+                if not res.ok:
+                    print(f"[STEP ERROR] {res.reason}")
                 self.refresh_state()
 
                 if self.view_state.result is not None:
