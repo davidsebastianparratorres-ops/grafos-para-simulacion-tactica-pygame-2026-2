@@ -32,11 +32,11 @@ class ScenarioLoader:
         with open(path, "r", encoding="utf-8") as file:
             data: Dict[str, Any] = json.load(
                 file
-            )  # pasar scenario.json a estructura diccionario
+            )  # Convert scenario.json into a dictionary structure
 
         required_keys = {"parameters", "graph_e", "graph_m", "convoy"}
 
-        # para verificar keys del diccionario faltantes
+        # Check for missing dictionary keys
         if not required_keys.issubset(data.keys()):
             missing = required_keys - set(data.keys())
             raise ValueError(f"Missing required JSON sections: {missing}")
@@ -102,9 +102,9 @@ class ScenarioLoader:
     @staticmethod
     def _parse_graph_e(raw: Dict[str, Any]) -> GraphE:
         vertices: Dict[str, VertexE] = {}
-        base_count = 0  # contador para asegurar que solo haya una base
+        base_count = 0  # Counter to ensure that there is only one base
 
-        # parsear vertices
+        # Parse vertices
         for vertice in raw["vertices"]:
             vertice_id = str(vertice["id"])
             if vertice_id in vertices:
@@ -140,7 +140,7 @@ class ScenarioLoader:
         if base_count != 1:
             raise ValueError(f"G_E must contain exactly one base, found {base_count}.")
 
-        # parsear aristas
+        # Parse edges
         edge_ids = set()
         for e in raw["edges"]:
             edge_id = str(e["id"])

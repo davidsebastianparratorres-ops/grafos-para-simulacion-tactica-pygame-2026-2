@@ -49,11 +49,11 @@ class Scenery:
 
         self.available_budget = new_budget
 
-     # Integrante 2: utilizar spend_budget(soldier.cost)
-    # cuando se autorice la compra de un soldado.
+    # Team 2: call spend_budget(soldier.cost)
+    # when the purchase of a soldier is authorized.
 
-    # Integrante 2: utilizar credit_budget(machine.reward)
-    # cuando una maquina sea eliminada por primera vez.
+    # Team 2: call credit_budget(machine.reward)
+    # when a machine is eliminated for the first time.
 
-    # Las compras, recompensas y vuelos deben utilizar
-    # available_budget. No crear otro saldo independiente.
+    # Purchases, rewards, and flights must use
+    # available_budget. Do not create another independent balance.

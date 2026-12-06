@@ -70,7 +70,7 @@ class SimulationScreen(Screen):
         self.map_view.register_layer(CornerBracketsLayer())
         
 
-        # Tabs (Integrante 2 first, then supporting tabs)
+        # Tabs (Team 2 first, then supporting tabs)
         content_r = self.side_panel.content_rect
         self.side_panel.add_tab(SoldiersPanel(content_r, self.fonts, self.app))
         self.side_panel.add_tab(TransportPanel(content_r, self.fonts, self.app))

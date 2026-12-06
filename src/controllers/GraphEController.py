@@ -54,12 +54,12 @@ class GraphEController:
                         lower is None
                         or candidate[2] < lower[2]
                         or (candidate[2] == lower[2] and candidate[1] < lower[1])
-                    ):  # desempate lexicografico
+                    ):  # Lexicographic tie-breaker
 
                         lower = candidate
 
             if lower is None:
-                break  # no nay mas componentes conexas desde la base
+                break  # No more connected components remain from the base
             visited.append(lower[1])
             mst_edges.append(lower)
 
@@ -69,7 +69,7 @@ class GraphEController:
         self, K: int, d0: float, mst: List[Tuple[str, str, float]]
     ) -> List[Tower]:
 
-        d_t: Dict[str, float] = {}  # diccionario de los d_t de cada torre
+        d_t: Dict[str, float] = {}  # Dictionary of d_t values for each tower
         remaining: List[Tower] = []
 
         for v in self.graph_e.vertex:
@@ -99,7 +99,7 @@ class GraphEController:
                         best = (candidate, tower, new_ids)
 
             if best is None:
-                break  # no hay torres para cubrir los corredores
+                break  # No towers remain to cover the corridors
 
             _, tower, new_ids = best
             for i in new_ids:
@@ -115,13 +115,13 @@ class GraphEController:
 
         adj: Dict[str, List[Tuple[str, float]]] = (
             {}
-        )  # lista de adyacencias bidireccional en base al mst vertice: [(destino1, costo1),...]
+        )  # Bidirectional adjacency list based on the MST, vertex: [(destination, cost), ...]
         for u, v, cost in mst:
             adj.setdefault(u, []).append((v, cost))
             adj.setdefault(v, []).append((u, cost))
 
         base_id = self.graph_e.get_base().id
-        queue: List[Tuple[str, float]] = [(base_id, 0.0)]  # (base_id,d_t_p_actual)
+        queue: List[Tuple[str, float]] = [(base_id, 0.0)]  # (base_id, current_d_t_p)
         visited = [base_id]
         while queue:
             current, current_dist = queue.pop(0)
@@ -132,7 +132,7 @@ class GraphEController:
                     visited.append(neighbor)
                     queue.append((neighbor, current_dist + edge_cost))
 
-        return None  # No existe la torre en el mst conectado a la base
+        return None  # The tower is not in the MST connected to the base
 
     def build_towers(self, towers: List[Tower]) -> None:
 
@@ -144,8 +144,8 @@ class GraphEController:
     def request_ground_move(
         self, soldiers: List[Soldier], origin: str, target: str, mode: TransportMode
     ):
-        # verificar si es movimiento valido
-        # valida que existen los vertices, la funcion devuelve ValueError si no los encuentra
+        # Verify that this is a valid movement
+        # Validate that the vertices exist; the function raises ValueError if it cannot find them
         v_origin = self.graph_e.get_vertex_by_id(origin)
         v_target = self.graph_e.get_vertex_by_id(target)
 
@@ -196,7 +196,7 @@ class GraphEController:
         first_edge = self._get_edge_between(v_origin, path[1], mode)
         first_edge_time = first_edge.get_travel_time(mode)
 
-        # Los pasajeros de una misma solicitud comparten motocicleta.
+        # Passengers in the same request share a motorcycle.
         
 
         for s in soldiers:
@@ -242,10 +242,10 @@ class GraphEController:
             current = self.graph_e.get_vertex_by_id(lower_id)
 
             for edge in current.edges:
-                # validaciones de ruta
+                # Route validations
                 if (
                     mode == TransportMode.WALK and edge.walk_time is None
-                ):  # un camino puede tener invalido que se pueda ir en moto o a pie por el enunciado seccion 3
+                ):  # A route may invalidate walking or motorcycle travel according to section 3
                     continue
                 elif mode == TransportMode.MOTO and edge.moto_time is None:
                     continue
@@ -391,11 +391,11 @@ class GraphEController:
         # Continue routes using the updated bridge states.
         for trip in finished_trips:
 
-            # Avanza al siguiente vertice de su ruta.
+            # Advance to the next vertex in the route.
             trip.route.pop(0)
             current_vertex = self.graph_e.get_vertex_by_id(trip.route[0])
 
-            # Llego al destino final.
+            # Reached the final destination.
             if len(trip.route) == 1:
                 if isinstance(current_vertex, Tower):
                     current_vertex.confirm_arrival(trip.soldiers)
@@ -407,7 +407,7 @@ class GraphEController:
                 self.active_trips.remove(trip)
                 continue
 
-            # Busca el siguiente tramo de la ruta.
+            # Find the next route segment.
             next_id = trip.route[1]
 
             try:
@@ -420,7 +420,7 @@ class GraphEController:
                 )
 
             except ValueError:
-                # Si el puente colapso, intenta buscar otra ruta.
+                # If the bridge collapsed, try to find another route.
                 new_path = self.dijkstra_path_move(
                     current_vertex.id, trip.route[-1], trip.transport_mode
                 )
@@ -435,7 +435,7 @@ class GraphEController:
                         trip.transport_mode
                     )
                 else:
-                    # Espera hasta que se restablezca la conectividad.
+                    # Wait until connectivity is restored.
                     trip.current_edge = None
                     trip.remaining_edge_time = 0.0
 
@@ -445,7 +445,7 @@ class GraphEController:
     def on_connectivity_changed(self) -> None:
 
         for trip in self.active_trips:
-            if trip.current_edge is None:  # Estaba detenido esperando
+            if trip.current_edge is None:  # It was stopped while waiting
                 new_path = self.dijkstra_path_move(
                     trip.route[0], trip.route[-1], trip.transport_mode
                 )
@@ -458,10 +458,10 @@ class GraphEController:
                     trip.current_edge = next_edge
                     trip.remaining_edge_time = next_edge.get_travel_time(trip.transport_mode)
                 continue
-            # tramo en curso
+            # Segment currently in progress
             if len(trip.route) > 2:
-                # si la ruta del soldado es 2 significa que solo le queda un tramo, por lo tanto que sea mayor a dos indica
-                # que le queda mas de un tramo todavia, el cual puede ser afectado por el cambio de conectividad de un puente
+                # If the soldier's route length is 2, only one segment remains. A length greater than 2
+                # means more than one segment remains and it can be affected by a bridge connectivity change.
                 next_node_id = trip.route[1]
                 new_path = self.dijkstra_path_move(
                     next_node_id, trip.route[-1], trip.transport_mode
@@ -469,5 +469,5 @@ class GraphEController:
                 if new_path is not None:
                     trip.route = [trip.route[0]] + new_path
                 else:
-                    # sigue con el tramo en el que estaba y se queda esperando en next_nodo_id porque no tiene conectividad hasta el target
+                    # Continue on the current segment and wait at next_node_id because there is no connectivity to the target.
                     trip.route = [trip.route[0], next_node_id, trip.route[-1]]

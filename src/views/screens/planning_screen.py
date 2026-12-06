@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 from src.views.layers.decor_layer import (
     CompassLayer, CornerBracketsLayer, ScaleBarLayer, TowerHaloLayer,
@@ -82,7 +81,7 @@ class PlanningScreen(Screen):
         self.side_panel = SidePanel(side_rect, self.fonts, self.app.ui_state)
         self.action_rect = action_rect
 
-        # Register Integrante 1 map layers
+        # Register Team 1 map layers
         self.map_view.register_layer(GraphMLayer(self.fonts))
         self.map_view.register_layer(GraphELayer(self.fonts))
         self.map_view.register_layer(PlanningLayer())
@@ -94,7 +93,7 @@ class PlanningScreen(Screen):
         self.map_view.register_layer(CornerBracketsLayer())
         
 
-        # Register Integrante 1 tabs
+        # Register Team 1 tabs
         content_r = self.side_panel.content_rect
         self.side_panel.add_tab(
             ParamsPanel(

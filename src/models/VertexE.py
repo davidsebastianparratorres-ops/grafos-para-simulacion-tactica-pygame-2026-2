@@ -25,7 +25,7 @@ class VertexE(Vertex):
         for e in self.edges:
             if e.destiny not in visited and e.get_walk_time() is not None:
                 if (e.get_walk_time()<cost 
-                    or (e.get_walk_time()==cost and destiny is not None and e.destiny<destiny)):#desempate lexicografico
+                    or (e.get_walk_time()==cost and destiny is not None and e.destiny<destiny)):# Lexicographic tie-breaker
                     cost=e.get_walk_time()
                     destiny=e.destiny
         

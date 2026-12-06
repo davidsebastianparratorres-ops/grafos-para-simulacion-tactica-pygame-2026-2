@@ -5,7 +5,7 @@ from src.controllers.GraphEController import GraphEController
 from src.controllers.GraphMController import GraphMController
 from src.controllers.ScenarioLoader import ScenarioLoader
 from math import hypot, isfinite
-from typing import Callable  # Nos permite indicar que un atributo almacena una función.
+from typing import Callable  # Allows an attribute to store a function.
 from src.models.Clock import Clock
 from src.models.Convoy import Convoy
 from src.models.EventQueue import EventQueue
@@ -46,7 +46,7 @@ class ScenarioController:
         self.combat_started: bool = False
 
     def initialize_scenario(self, json_path: str) -> None:
-        # 1. Solo parsea e instancia los modelos
+        # 1. Only parses and instantiates the models
         self.scenario = ScenarioLoader.load_from_file(json_path)
         self.clock.reset()
         self.event_log.clear()
@@ -61,7 +61,7 @@ class ScenarioController:
         self._combat_handler = None
         self._convoy_status_handler = None
 
-        # 2. Inicializa los controladores de cada grafo
+        # 2. Initializes the controllers for each graph
 
         self.graph_m_controller = GraphMController(graph_m=self.scenario.graph_m)
 
@@ -75,7 +75,7 @@ class ScenarioController:
         self.economy_manager = EconomyManager(scenery=self.scenario)
         base.economy_manager = self.economy_manager
 
-        # 3. Ejecuta la preparación inicial del mapa
+        # 3. Runs the initial map preparation
         entry_id = self.scenario.graph_m.get_entry().id
         exit_id = self.scenario.graph_m.get_exit().id
 
@@ -174,8 +174,8 @@ class ScenarioController:
         self._ensure_simulation_active()
         collapsed: list[Bridge] = self.graph_e_controller.update_ground_movements(1.0)
 
-        # David: estos puentes ya perdieron resistencia
-        # en el controlador de desplazamientos terrestres.
+        # David: these bridges have already lost resistance
+        # in the ground-movement controller.
         self.waiting_bridges.extend(collapsed)
         for bridge in collapsed:
             self.log_event("bridge_collapsed", f"El puente {bridge.id} ha colapsado.")
@@ -188,7 +188,7 @@ class ScenarioController:
         self._start_pending_repairs()
 
         if connectivity_changed:
-            # David: reutilizamos el recalculo de rutas.
+            # David: reuse route recalculation.
             self.graph_e_controller.on_connectivity_changed()
 
     def _is_valid_flight_vertex(self, vertex: VertexE) -> bool:
@@ -254,8 +254,8 @@ class ScenarioController:
 
         reserved: list[Soldier] = soldiers[:count]
 
-        # Reutilizamos las reservas de Tower para
-        # evitar sobreocupaciones con otros desplazamientos.
+        # Reuse Tower reservations to
+        # avoid overbooking with other movements.
         if reserved:
             target.reserve_soldiers(reserved)
 
@@ -330,7 +330,7 @@ class ScenarioController:
 
         if isinstance(target, Tower):
 
-            # David: reutilizamos la confirmacion de reservas de Tower.
+            # David: reuse Tower reservation confirmation.
             target.confirm_arrival(reserved)
 
             extra: list[Soldier] = self._reserve_helicopter_arrival(target, remaining)
@@ -422,8 +422,8 @@ class ScenarioController:
 
         passengers: list[Soldier] = list(soldiers)
 
-        # Integrante 2: las compras y recompensas deben
-        # utilizar este mismo presupuesto compartido.
+        # Team 2: purchases and rewards must
+        # use the same shared budget.
         self.scenario.spend_budget(helicopter.cost)
 
         helicopter.start_operation(len(passengers))
@@ -482,8 +482,8 @@ class ScenarioController:
     ) -> None:
         """Connect the convoy and combat operations."""
 
-        # Integrante 2: conectar aqui las funciones
-        # de movimiento, combate y consulta del convoy.
+        # Team 2: connect the convoy movement, combat,
+        # and status functions here.
 
         self._update_convoy_handler = update_convoy
         self._combat_handler = resolve_combat_tick
@@ -659,16 +659,16 @@ class ScenarioController:
 
         current_time: int = self.clock.current_time
 
-        # Integrante 2: actualizar el movimiento del convoy
-        # sin finalizar todavia la simulacion.
+        # Team 2: update convoy movement
+        # without finishing the simulation yet.
         self._update_convoy_handler(current_time)
 
-        # Integrante 2: resolver el combate y acreditar
-        # las recompensas una sola vez.
+        # Team 2: resolve combat and credit
+        # rewards only once.
         self._combat_handler(current_time)
 
-        # Integrante 2: retornar la cantidad de maquinas
-        # vivas y si alguna se encuentra en la salida.
+        # Team 2: return the number of living machines
+        # and whether any is at the exit.
         living_machines, reached_exit = self._convoy_status_handler()
 
         self._update_simulation_result(living_machines, reached_exit)
@@ -691,7 +691,7 @@ class ScenarioController:
         moving_soldiers: list[dict[str, object]] = []
         flights: list[dict[str, object]] = []
 
-        # 1. Vértices y aristas de G_E
+        # 1. G_E vertices and edges
         for vertex in self.scenario.graph_e.vertex:
             vertices.append(
                 {
@@ -740,7 +740,7 @@ class ScenarioController:
                         "moto_time": edge.moto_time,
                     }
 
-        # 2. Vértices y corredores de G_M
+        # 2. G_M vertices and corridors
         for v_m in self.scenario.graph_m.vertex:
             vertices_m.append(
                 {
@@ -762,7 +762,7 @@ class ScenarioController:
                         "travel_time": edge_m.long / edge_m.speed,
                     }
 
-        # 3. Helicópteros y vuelos activos
+        # 3. Helicopters and active flights
         for helicopter in self.scenario.helicopters:
             helicopters.append(
                 {
@@ -790,7 +790,7 @@ class ScenarioController:
                     }
                 )
 
-        # 4. Soldados en tránsito terrestre
+        # 4. Soldiers in ground transit
         for trip in self.graph_e_controller.active_trips:
             total_time = (
                 trip.current_edge.get_travel_time(trip.transport_mode)
@@ -890,8 +890,8 @@ class ScenarioController:
         if self.graph_e_controller is None:
             raise ValueError("El controlador terrestre no está disponible.")
 
-        # David: reutilizamos el metodo existente sin duplicar
-        # la navegacion ni la validacion de rutas.
+        # David: reuse the existing method without duplicating
+        # navigation or route validation.
         self.graph_e_controller.request_ground_move(soldiers, origin, target, mode)
 
     def buy_soldier(self, soldier_type: TypeSoldier) -> Soldier | None:
@@ -941,6 +941,6 @@ class ScenarioController:
 
         return [event.copy() for event in self.event_log]
 
-    # Integrante 2: utilizar log_event() para registrar
-    # compras, recompensas, decisiones del convoy,
-    # ataques y eliminaciones de maquinas.
+    # Team 2: use log_event() to register
+    # purchases, rewards, convoy decisions,
+    # attacks, and machine eliminations.

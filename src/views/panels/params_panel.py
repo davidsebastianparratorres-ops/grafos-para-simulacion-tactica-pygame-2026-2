@@ -115,7 +115,7 @@ class ParamsPanel(Panel):
         raw_d0 = self.d0_input.text.strip()
 
         try:
-            # Cascada: usuario -> valor actual (JSON) -> defecto 1
+            # Priority: user value -> current JSON value -> default 1
             k_val = int(raw_k) if raw_k else int(p.get("max_towers_k", 1))
             d0_val = float(raw_d0) if raw_d0 else float(p.get("d0_time_reference", 1.0))
         except ValueError:

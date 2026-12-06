@@ -1,0 +1,159 @@
+{
+  "parameters": {
+    "inicial_budget": 1500.0,
+    "max_towers_k": 1,
+    "d0_time_reference": 10.0,
+    "beta_height": 0.05,
+    "alpha_danger": 1.5,
+    "bridge_rebuild_time": 12.0,
+    "repair_workers_total": 2,
+    "bridge_rebuild_workers": 1
+  },
+  "graph_e": {
+    "vertices": [
+      {
+        "id": "B1",
+        "x": 10.0,
+        "y": 50.0,
+        "type": "base"
+      },
+      {
+        "id": "H1",
+        "x": 20.0,
+        "y": 20.0,
+        "type": "heliport"
+      },
+      {
+        "id": "N1",
+        "x": 35.0,
+        "y": 50.0,
+        "type": "transit"
+      },
+      {
+        "id": "T1",
+        "x": 50.0,
+        "y": 75.0,
+        "type": "tower_candidate",
+        "surveillance_radius": 28.0,
+        "height": 12.0
+      },
+      {
+        "id": "T2",
+        "x": 65.0,
+        "y": 30.0,
+        "type": "tower_candidate",
+        "surveillance_radius": 30.0,
+        "height": 15.0
+      },
+      {
+        "id": "T3",
+        "x": 85.0,
+        "y": 60.0,
+        "type": "tower_candidate",
+        "surveillance_radius": 25.0,
+        "height": 10.0
+      }
+    ],
+    "edges": [
+      {
+        "id": "RE1",
+        "origin": "B1",
+        "destiny": "N1",
+        "type": "road",
+        "walk_time": 4.0,
+        "moto_time": 1.5
+      },
+      {
+        "id": "RE2",
+        "origin": "B1",
+        "destiny": "H1",
+        "type": "road",
+        "walk_time": 5.0,
+        "moto_time": 2.0
+      },
+      {
+        "id": "RE3",
+        "origin": "N1",
+        "destiny": "T1",
+        "type": "road",
+        "walk_time": 6.0,
+        "moto_time": 2.5
+      },
+      {
+        "id": "RE4",
+        "origin": "N1",
+        "destiny": "T2",
+        "type": "bridge",
+        "walk_time": 5.0,
+        "moto_time": 2.0,
+        "max_resistence": 3
+      },
+      {
+        "id": "RE5",
+        "origin": "H1",
+        "destiny": "T2",
+        "type": "road",
+        "walk_time": 8.0,
+        "moto_time": null
+      },
+      {
+        "id": "RE6",
+        "origin": "T1",
+        "destiny": "T3",
+        "type": "bridge",
+        "walk_time": 7.0,
+        "moto_time": 3.0,
+        "max_resistence": 2
+      },
+      {
+        "id": "RE7",
+        "origin": "T2",
+        "destiny": "T3",
+        "type": "road",
+        "walk_time": 6.0,
+        "moto_time": 2.5
+      }
+    ]
+  },
+  "graph_m": {
+    "vertices": [
+      {
+        "id": "M1",
+        "x": 10.0,
+        "y": 80.0,
+        "is_entry": true,
+        "is_exit": false
+      },
+      {
+        "id": "M2",
+        "x": 70.0,
+        "y": 80.0,
+        "is_entry": false,
+        "is_exit": true
+      }
+    ],
+    "edges": [
+      {
+        "id": "CM1",
+        "origin": "M1",
+        "destiny": "M2",
+        "length": 60.0,
+        "speed": 0.2
+      }
+    ]
+  },
+  "convoy": {
+    "tank": 1,
+    "truck": 1,
+    "robot_soldier": 1
+  },
+  "helicopters": [
+    {
+      "id": "HEL1",
+      "capacity": 4,
+      "speed": 12.0,
+      "max_uses": 3,
+      "cost": 250.0
+    }
+  ]
+}
