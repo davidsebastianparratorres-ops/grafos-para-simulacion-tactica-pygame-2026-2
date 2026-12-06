@@ -100,12 +100,10 @@ class ResultOverlay(Screen):
         convoy = vs.convoy or {}
         living = int(convoy.get("living_machines", 0))
         total = int(convoy.get("total_machines", 0))
-        if result == "victory":
-            if living <= 0 and total > 0:
-                return ("Victoria por eliminacion", "Todas las maquinas del convoy fueron destruidas.", theme.SUCCESS_COLOR)
-            if int(vs.current_time) >= 300:
-                return ("Victoria por resistencia", "El convoy no llego a la salida antes del limite de 300s.", theme.SUCCESS_COLOR)
-            return ("Victoria", "El convoy no completo su objetivo.", theme.SUCCESS_COLOR)
+        if result == "victory_elimination":
+            return ("Victoria por eliminacion", "Todas las maquinas del convoy fueron destruidas.", theme.SUCCESS_COLOR)
+        if result == "victory_resistance":
+            return ("Victoria por resistencia", "El convoy no llego a la salida antes del limite de 300s.", theme.SUCCESS_COLOR)
         if result == "defeat":
             return ("Derrota", "El convoy alcanzo la salida o se perdio la defensa.", theme.ERROR_COLOR)
         return ("Resultado", f"Estado final: {vs.result}", theme.WARNING_COLOR)
