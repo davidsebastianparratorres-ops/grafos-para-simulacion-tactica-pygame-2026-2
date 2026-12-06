@@ -102,6 +102,13 @@ class SimulationScreen(Screen):
         self.side_panel.on_state_changed(view_state)
 
     def handle_event(self, event: pygame.event.Event) -> bool:
+        if (
+            event.type == pygame.KEYDOWN
+            and event.key == pygame.K_SPACE
+            and not getattr(event, "repeat", False)
+        ):
+            self.app.ui_state.toggle_pause()
+            return True
         if self.top_bar.handle_event(event):
             return True
         if self.side_panel.handle_event(event):
