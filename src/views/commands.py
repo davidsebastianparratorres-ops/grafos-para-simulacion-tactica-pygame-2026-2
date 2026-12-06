@@ -46,6 +46,7 @@ class Commands:
     def start_combat(self) -> CommandResult:
         if self.controller.scenario is None:
             return CommandResult(ok=False, reason="No hay un escenario inicializado.")
+        self.controller.combat_started = True
         self.controller.log_event("combat_started", "Inició la fase de combate.")
         return CommandResult(ok=True, explanation="Fase de combate iniciada.")
 

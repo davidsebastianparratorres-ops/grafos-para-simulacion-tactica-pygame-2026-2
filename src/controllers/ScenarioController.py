@@ -43,12 +43,14 @@ class ScenarioController:
         self._combat_handler: Callable[[int], None] | None = None
         self._convoy_status_handler: Callable[[], tuple[int, bool]] | None = None
         self.event_log: list[dict[str, int | str]] = []
+        self.combat_started: bool = False
 
     def initialize_scenario(self, json_path: str) -> None:
         # 1. Solo parsea e instancia los modelos
         self.scenario = ScenarioLoader.load_from_file(json_path)
         self.clock.reset()
         self.event_log.clear()
+        self.combat_started = False
         self.simulation_result = None
         self.event_queue = EventQueue()
         self.available_repair_workers = self.scenario.parameters.repair_workers_total
@@ -850,13 +852,18 @@ class ScenarioController:
     def build_tower(self, tower_id: str) -> Tower:
         """Build a tower candidate respecting scenario rules."""
         self._ensure_simulation_active()
+        if self.combat_started or self.clock.current_time > 0:
+            raise ValueError("Las torres no pueden construirse una vez iniciado el enfrentamiento.")
         if self.scenario is None or self.graph_e_controller is None:
             raise ValueError("No se ha inicializado un escenario.")
 
         vertex = self.scenario.graph_e.get_vertex_by_id(tower_id)
         if not isinstance(vertex, Tower):
             raise ValueError(f"El vertice '{tower_id}' no es una torre.")
-
+        
+        reachable = {self.scenario.graph_e.get_base().id} | {v for _, v, _ in self.mst_edges}
+        if tower_id not in reachable:
+            raise ValueError(f"La torre '{tower_id}' está fuera de la componente de la base.")
         if vertex.is_built:
             raise ValueError(f"La torre '{tower_id}' ya esta construida.")
 
