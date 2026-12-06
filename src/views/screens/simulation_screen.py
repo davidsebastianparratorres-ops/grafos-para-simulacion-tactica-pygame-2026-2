@@ -42,7 +42,9 @@ class SimulationScreen(Screen):
         log_rect = pygame.Rect(0, win_h - log_h, win_w - side_w, log_h)
         side_rect = pygame.Rect(win_w - side_w, top_h, side_w, win_h - top_h)
 
-        self.top_bar = TopBar(top_rect, self.fonts, self.app.ui_state, show_playback_controls=True)
+        self.top_bar = TopBar(
+            top_rect, self.fonts, self.app.ui_state, show_playback_controls=True
+        )
         self.map_view = MapView(map_rect, self.fonts, self.app.ui_state)
         self.event_log = EventLog(log_rect, self.fonts)
         self.side_panel = SidePanel(side_rect, self.fonts, self.app.ui_state)
@@ -63,9 +65,19 @@ class SimulationScreen(Screen):
         self.side_panel.add_tab(TransportPanel(content_r, self.fonts, self.app))
         self.side_panel.add_tab(ConvoyPanel(content_r, self.fonts, self.app.ui_state))
         self.side_panel.add_tab(InfoPanel(content_r, self.fonts, self.app))
-        self.side_panel.add_tab(RoutesPanel(content_r, self.fonts, self.app.ui_state, self.app.commands))
         self.side_panel.add_tab(
-            ParamsPanel(content_r, self.fonts, self.app.ui_state, on_fit_map=self.map_view.fit_to_world)
+            RoutesPanel(content_r, self.fonts, self.app.ui_state, self.app.commands)
+        )
+        self.side_panel.add_tab(
+            ParamsPanel(
+                            content_r,
+                            self.fonts,
+                            self.app.ui_state,
+                            self.app.commands,
+                            on_fit_map=self.map_view.fit_to_world,
+                            on_params_updated=self.app.refresh_state,
+                            editable=False,
+                        )
         )
 
     def on_enter(self, view_state: ViewState) -> None:
